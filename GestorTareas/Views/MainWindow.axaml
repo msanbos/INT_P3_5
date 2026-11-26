@@ -3,20 +3,54 @@
         xmlns:vm="using:GestorTareas.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="650" d:DesignHeight="500"
         x:Class="GestorTareas.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="GestorTareas">
+        Title="Gestor de Tareas" Width="650" Height="500">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="20" RowSpacing="14">
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+        <!--Cabecera: Contador y Filtro -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="Gestor de Tareas" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="· Pendientes:" FontSize="16" VerticalAlignment="Center" Foreground="#57606A"/>
+                <TextBlock Text="{Binding TareasPendientes}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Foreground="#1F4E79"/>
+            </StackPanel>
 
+            <CheckBox Grid.Column="1" Content="Solo pendientes" IsChecked="{Binding SoloPendientes}" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Formulario de alta (Binding TwoWay) -->
+        <Border Grid.Row="1" Background="#F3F6FA" CornerRadius="6" Padding="12">
+            <Grid ColumnDefinitions="*,110,Auto,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" Watermark="Nueva tarea..." Text="{Binding NuevoTitulo}"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Prioridades}" SelectedItem="{Binding NuevaPrioridad}" HorizontalAlignment="Stretch"/>
+                <DatePicker Grid.Column="2" SelectedDate="{Binding NuevaFechaLimite}"/>
+                <Button Grid.Column="3" Content="Añadir" Command="{Binding AnadirTareaCommand}" Background="#1F4E79" Foreground="White"/>
+            </Grid>
+        </Border>
+
+        <!-- Lista de tareas con DataTemplate -->
+        <ListBox Grid.Row="2" ItemsSource="{Binding TareasFiltradas}" SelectedItem="{Binding TareaSeleccionada}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:TareaViewModel">
+                    <Grid ColumnDefinitions="Auto,*,90,110" ColumnSpacing="10" Margin="2">
+                        <CheckBox Grid.Column="0" IsChecked="{Binding Completada}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Titulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Prioridad}" VerticalAlignment="Center" Foreground="#57606A"/>
+                        <TextBlock Grid.Column="3" Text="{Binding FechaLimite, StringFormat='{}{0:dd/MM/yyyy}'}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#57606A"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Botones de acción sobre la tarea seleccionada -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Content="Completar / Desmarcar" Command="{Binding CompletarTareaCommand}"/>
+            <Button Content="Eliminar seleccionada" Command="{Binding EliminarTareaCommand}" Background="#E53935" Foreground="White"/>
+        </StackPanel>
+
+    </Grid>
 </Window>

@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using GestorTareas.ViewModels;
+using CommunityToolkit.Mvvm.ComponentModel; /**/
 
 namespace GestorTareas;
 
@@ -32,6 +33,6 @@ public class ViewLocator : IDataTemplate
 
     public bool Match(object? data)
     {
-        return data is ViewModelBase;
+        return data is ObservableObject; /*Cambiamos del antiguo fichero Base al nuevo en el que usaremos los Observable*/
     }
 }
